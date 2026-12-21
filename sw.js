@@ -1,6 +1,6 @@
 // Fait fonctionner l'appli hors ligne : garde une copie des fichiers,
 // et récupère la nouvelle version en arrière-plan quand il y a du réseau.
-const CACHE = 'proteines-v3';
+const CACHE = 'proteines-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

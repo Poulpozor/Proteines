@@ -143,11 +143,8 @@ small{display:block;color:var(--mute);font-size:13px;font-weight:400}
         <div class="sum">
           <div><div class="big" id="total">0</div><small>grammes de protéines dans ce repas</small></div>
           <div class="fibt"><b id="ftotal">0</b> g<small>de fibres dans ce repas</small></div>
-          <label class="tgt">Objectif protéines <input id="target" type="number" min="0" step="5" inputmode="numeric"> g</label>
         </div>
-        <div class="track"><div id="bar"></div></div>
-        <div id="goal"></div>
-        <p class="meta" id="day"></p>
+                <p class="meta" id="day"></p>
         <div class="actions">
           <button class="btn" id="save" disabled>Enregistrer le repas</button>
           <button class="btn ghost" id="clear">Vider</button>
@@ -416,11 +413,8 @@ function renderMeal(){
   updTotal();
 }
 function updTotal(){
-  const t=total(),tg=+st.target||0;
+  const t=total();
   $('total').innerHTML=esc(fmt(t))+'<span>g</span>';
-  $('bar').style.width=(tg>0?Math.min(100,t/tg*100):0)+'%';
-  $('bar').classList.toggle('ok',tg>0&&t>=tg);
-  $('goal').textContent=tg>0?(t>=tg?'Objectif atteint pour ce repas':'Encore '+fmt(tg-t)+' g pour atteindre l\'objectif'):'';
   const dt=meals.filter(m=>m.date===today()).reduce((s,m)=>s+(+m.total||0),0);
   $('day').textContent='Aujourd\'hui : '+fmt(dt)+' g déjà enregistrés'+(t?' · '+fmt(dt+t)+' g avec ce repas':'');
   const tf=totalF(),dtf=meals.filter(m=>m.date===today()).reduce((s,m)=>s+(+m.fib||0),0),FT=+st.fibTarget||0;
@@ -521,7 +515,6 @@ $('results').addEventListener('click',e=>{
 $('items').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;const it=st.items[i];if(it.u!=null){it.u=e.target.value;it.g=(+it.u||0)*it.uw;$('ql'+i).textContent=plural(it.ul,+it.u)}else it.g=e.target.value;$('p'+i).innerHTML=ppHtml(it);updTotal()});
 $('items').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;st.items.splice(+b.dataset.del,1);renderMeal()});
 $('type').addEventListener('change',e=>{st.type=e.target.value;updTotal()});
-$('target').addEventListener('input',e=>{st.target=e.target.value;updTotal()});
 let dtTimer;
 const saveSet=()=>{clearTimeout(dtTimer);dtTimer=setTimeout(()=>{if(mode==='db')db.doc(setPath()).set({dayTarget:+st.dayTarget||0,fibTarget:+st.fibTarget||0,t:Date.now()}).catch(()=>{})},800)};
 $('dtarget').addEventListener('input',e=>{st.dayTarget=e.target.value;updTotal();saveSet()});
@@ -584,7 +577,7 @@ function boot(d){
   if(s&&typeof s==='object')st={...st,...s,items:Array.isArray(s.items)?s.items:[]};
   custom=ls.get('pp_foods',[]);meals=ls.get('pp_meals',[]);
   $('fc').innerHTML=[MINE,...CATS].map(c=>`<option>${esc(c)}</option>`).join('');
-  $('q').value=st.q||'';$('type').value=st.type;$('target').value=st.target;if(st.dayTarget==null)st.dayTarget=100;$('dtarget').value=st.dayTarget;if(st.fibTarget==null)st.fibTarget=30;$('ftarget').value=st.fibTarget;
+  $('q').value=st.q||'';$('type').value=st.type;if(st.dayTarget==null)st.dayTarget=100;$('dtarget').value=st.dayTarget;if(st.fibTarget==null)st.fibTarget=30;$('ftarget').value=st.fibTarget;
   if(d.form){$('fn').value=d.form.n||'';$('fp').value=d.form.p||'';$('ff').value=d.form.f||'';$('fu').value=d.form.u||''}
   renderChips();renderMeal();refresh();setStatus('local');
 }
